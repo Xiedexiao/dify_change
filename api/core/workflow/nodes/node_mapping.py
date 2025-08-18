@@ -15,6 +15,7 @@ from core.workflow.nodes.list_operator import ListOperatorNode
 from core.workflow.nodes.llm import LLMNode
 from core.workflow.nodes.loop import LoopEndNode, LoopNode, LoopStartNode
 from core.workflow.nodes.parameter_extractor import ParameterExtractorNode
+from core.workflow.nodes.parameter_extractor_with_followup import ParameterExtractorWithFollowupNode
 from core.workflow.nodes.question_classifier import QuestionClassifierNode
 from core.workflow.nodes.start import StartNode
 from core.workflow.nodes.template_transform import TemplateTransformNode
@@ -110,6 +111,10 @@ NODE_TYPE_CLASSES_MAPPING: Mapping[NodeType, Mapping[str, type[BaseNode]]] = {
     NodeType.PARAMETER_EXTRACTOR: {
         LATEST_VERSION: ParameterExtractorNode,
         "1": ParameterExtractorNode,
+    },
+    NodeType.PARAMETER_EXTRACTOR_WITH_FOLLOWUP: {
+        LATEST_VERSION: ParameterExtractorWithFollowupNode,
+        "1": ParameterExtractorWithFollowupNode,
     },
     NodeType.VARIABLE_ASSIGNER: {
         LATEST_VERSION: VariableAssignerNodeV2,

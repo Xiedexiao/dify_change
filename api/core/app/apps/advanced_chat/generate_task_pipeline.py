@@ -552,6 +552,23 @@ class AdvancedChatAppGenerateTaskPipeline:
         self._ensure_workflow_initialized()
         validated_state = self._ensure_graph_runtime_initialized(graph_runtime_state)
 
+        # Check if any node in the workflow outputs has a followup question
+        followup_question = self._extract_followup_question_from_outputs(event.outputs)
+        
+        if followup_question:
+            # If there's a followup question, send it as a text chunk to the user
+            # but don't end the conversation - wait for user response
+            logger.info(f"Detected followup question in workflow outputs: {followup_question}")
+            
+            # Send the followup question as a text chunk
+            yield self._message_cycle_manager.message_to_stream_response(
+                answer=followup_question, message_id=self._message_id
+            )
+            
+            # Don't publish the message end event - keep the conversation active
+            # The workflow will be re-triggered when the user responds
+            return
+
         with self._database_session() as session:
             workflow_execution = self._workflow_cycle_manager.handle_workflow_run_success(
                 workflow_run_id=self._workflow_run_id,
@@ -570,6 +587,30 @@ class AdvancedChatAppGenerateTaskPipeline:
 
         yield workflow_finish_resp
         self._base_task_pipeline.queue_manager.publish(QueueAdvancedChatMessageEndEvent(), PublishFrom.TASK_PIPELINE)
+
+    def _extract_followup_question_from_outputs(self, outputs: Optional[dict[str, Any]]) -> Optional[str]:
+        """
+        Extract followup question from workflow outputs.
+        
+        Checks all node outputs for __need_followup and __followup_question fields
+        that indicate a node needs user followup.
+        
+        Returns the followup question if found, None otherwise.
+        """
+        if not outputs:
+            return None
+            
+        # Look through all outputs for followup questions
+        for node_id, node_outputs in outputs.items():
+            if isinstance(node_outputs, dict):
+                need_followup = node_outputs.get("__need_followup", False)
+                followup_question = node_outputs.get("__followup_question")
+                
+                if need_followup and followup_question and isinstance(followup_question, str):
+                    logger.info(f"Found followup question from node {node_id}: {followup_question}")
+                    return followup_question
+        
+        return None
 
     def _handle_workflow_partial_success_event(
         self,

@@ -32,6 +32,8 @@ from .variables import (
     Variable,
 )
 
+from .consts import SELECTORS_LENGTH
+
 __all__ = [
     "ArrayAnySegment",
     "ArrayAnyVariable",
@@ -62,4 +64,5 @@ __all__ = [
     "StringSegment",
     "StringVariable",
     "Variable",
+    SELECTORS_LENGTH,
 ]

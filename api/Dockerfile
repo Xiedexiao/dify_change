@@ -1,12 +1,34 @@
+# # base image
+# FROM langgenius/dify-api:1.7.2 AS base
+
+# WORKDIR /app/api
+
+
+
+# # Copy source code
+# COPY . /app/api/
+# RUN pip install flask_orjson
+
+# # Copy entrypoint
+# COPY docker/entrypoint.sh /entrypoint.sh
+# RUN chmod +x /entrypoint.sh
+
+# ARG COMMIT_SHA
+# ENV COMMIT_SHA=${COMMIT_SHA}
+
+# ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]
+
+
+
 # base image
-FROM python:3.12-slim-bookworm AS base
+FROM langgenius/dify-api:1.7.2 AS base
 
 WORKDIR /app/api
 
 # Install uv
 ENV UV_VERSION=0.8.9
 
-RUN pip install --no-cache-dir uv==${UV_VERSION}
+# RUN pip install --no-cache-dir uv==${UV_VERSION}
 
 
 FROM base AS packages
@@ -14,8 +36,8 @@ FROM base AS packages
 # if you located in China, you can use aliyun mirror to speed up
 # RUN sed -i 's@deb.debian.org@mirrors.aliyun.com@g' /etc/apt/sources.list.d/debian.sources
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc g++ libc-dev libffi-dev libgmp-dev libmpfr-dev libmpc-dev
+# RUN apt-get update \
+#     && apt-get install -y --no-install-recommends gcc g++ libc-dev libffi-dev libgmp-dev libmpfr-dev libmpc-dev
 
 # Install Python dependencies
 COPY pyproject.toml uv.lock ./
@@ -44,22 +66,22 @@ ENV PYTHONIOENCODING=utf-8
 
 WORKDIR /app/api
 
-RUN \
-    apt-get update \
-    # Install dependencies
-    && apt-get install -y --no-install-recommends \
-        # basic environment
-        curl nodejs libgmp-dev libmpfr-dev libmpc-dev \
-        # For Security
-        expat libldap-2.5-0 perl libsqlite3-0 zlib1g \
-        # install fonts to support the use of tools like pypdfium2
-        fonts-noto-cjk \
-        # install a package to improve the accuracy of guessing mime type and file extension
-        media-types \
-        # install libmagic to support the use of python-magic guess MIMETYPE
-        libmagic1 \
-    && apt-get autoremove -y \
-    && rm -rf /var/lib/apt/lists/*
+# RUN \
+#     apt-get update \
+#     # Install dependencies
+#     && apt-get install -y --no-install-recommends \
+#         # basic environment
+#         curl nodejs libgmp-dev libmpfr-dev libmpc-dev \
+#         # For Security
+#         expat libldap-2.5-0 perl libsqlite3-0 zlib1g \
+#         # install fonts to support the use of tools like pypdfium2
+#         fonts-noto-cjk \
+#         # install a package to improve the accuracy of guessing mime type and file extension
+#         media-types \
+#         # install libmagic to support the use of python-magic guess MIMETYPE
+#         libmagic1 \
+#     && apt-get autoremove -y \
+#     && rm -rf /var/lib/apt/lists/*
 
 # Copy Python environment and packages
 ENV VIRTUAL_ENV=/app/api/.venv

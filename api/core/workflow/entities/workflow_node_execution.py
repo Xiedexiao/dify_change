@@ -39,6 +39,7 @@ class WorkflowNodeExecutionMetadataKey(StrEnum):
     LOOP_DURATION_MAP = "loop_duration_map"  # single loop duration if loop node runs
     ERROR_STRATEGY = "error_strategy"  # node in continue on error mode return the field
     LOOP_VARIABLE_MAP = "loop_variable_map"  # single loop variable output
+    FOLLOWUP_QUESTION = "followup_question"  # followup question to ask user
 
 
 class WorkflowNodeExecutionStatus(StrEnum):
@@ -51,6 +52,7 @@ class WorkflowNodeExecutionStatus(StrEnum):
     FAILED = "failed"
     EXCEPTION = "exception"
     RETRY = "retry"
+    WAITING_FOR_USER_INPUT = "waiting_for_user_input"
 
 
 class WorkflowNodeExecution(BaseModel):

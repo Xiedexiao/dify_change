@@ -21,6 +21,7 @@ class NodeType(StrEnum):
     ITERATION = "iteration"
     ITERATION_START = "iteration-start"  # Fake start node for iteration.
     PARAMETER_EXTRACTOR = "parameter-extractor"
+    PARAMETER_EXTRACTOR_WITH_FOLLOWUP = "parameter-extractor-with-followup"
     VARIABLE_ASSIGNER = "assigner"
     DOCUMENT_EXTRACTOR = "document-extractor"
     LIST_OPERATOR = "list-operator"
